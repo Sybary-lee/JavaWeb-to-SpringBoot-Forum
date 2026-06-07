@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${post.title}">帖子详情</title>
+    <style>
+        body { font-family: system-ui; background: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .post-card, .comment-card, .comment-form { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .post-title { font-size: 28px; margin-bottom: 10px; }
+        .post-meta { color: #666; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .post-content { line-height: 1.8; font-size: 16px; white-space: pre-wrap; }
+        .comment-item { border-bottom: 1px solid #eee; padding: 12px 0; }
+        .comment-meta { color: #666; font-size: 13px; margin-bottom: 8px; }
+        .delete-btn { color: #c0392b; background: none; border: none; cursor: pointer; font-size: 12px; margin-left: 10px; }
+        .btn { display: inline-block; padding: 8px 16px; background: #1e3c72; color: white; text-decoration: none; border-radius: 6px; }
+        .btn-submit { background: #4CAF50; border: none; cursor: pointer; }
+        .error { color: red; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div style="margin-bottom: 20px;">
+        <a href="/home" class="btn">← 返回首页</a>
+    </div>
+
+    <!-- 帖子内容 -->
+    <div class="post-card" th:if="${post != null}">
+        <h1 class="post-title" th:text="${post.title}"></h1>
+        <div class="post-meta">
+            👤 <span th:text="${post.username}"></span>
+            · 📅 <span th:text="${post.createdAt}"></span>
+
+            <!-- 删除帖子按钮 - 独立表单 -->
+            <form th:if="${session.user != null and session.user.id == post.userId}"
+                  action="/delete-post" method="post" style="display: inline;">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <button type="submit" class="delete-btn" onclick="return confirm('确定删除这篇帖子吗？')">🗑️ 删除帖子</button>
+            </form>
+        </div>
+        <div class="post-content" th:text="${post.content}"></div>
+    </div>
+
+    <!-- 评论表单 -->
+    <div class="comment-form">
+        <h3>💬 发表评论</h3>
+        <form action="/add-comment" method="post">
+            <input type="hidden" name="postId" th:value="${post.id}">
+            <textarea name="content" rows="4" placeholder="写下你的评论..." required></textarea>
+            <button type="submit" class="btn btn-submit" style="margin-top: 10px;">提交评论</button>
+        </form>
+    </div>
+
+    <!-- 评论列表 -->
+    <div class="comment-card">
+        <h3>📝 评论 (<span th:text="${#lists.size(comments)}">0</span>)</h3>
+
+        <div th:if="${comments == null or comments.empty}">
+            <p style="color: #999;">还没有评论，抢个沙发吧！</p>
+        </div>
+
+        <!-- 遍历评论 -->
+        <div th:each="comment : ${comments}" class="comment-item">
+            <div class="comment-meta">
+                👤 <span th:text="${comment.username}"></span>
+                · 📅 <span th:text="${comment.createdAt}"></span>
+
+                <!-- 删除评论按钮 - 独立表单 -->
+                <form th:if="${session.user != null and session.user.id == comment.userId}"
+                      action="/delete-comment" method="post" style="display: inline;">
+                    <input type="hidden" name="commentId" th:value="${comment.id}">
+                    <input type="hidden" name="postId" th:value="${post.id}">
+                    <button type="submit" class="delete-btn" onclick="return confirm('确定删除这条评论吗？')">删除</button>
+                </form>
+            </div>
+            <div class="comment-content" th:text="${comment.content}"></div>
+        </div>
+    </div>
+
+    <div th:if="${post == null}">
+        <p>帖子不存在或已被删除。</p>
+    </div>
+</div>
+</body>
+</html>
