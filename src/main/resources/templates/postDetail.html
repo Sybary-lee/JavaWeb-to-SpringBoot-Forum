@@ -4,81 +4,350 @@
     <meta charset="UTF-8">
     <title th:text="${post.title}">帖子详情</title>
     <style>
-        body { font-family: system-ui; background: #f5f5f5; margin: 0; padding: 20px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui; background: #f5f5f5; padding: 20px; }
+
         .container { max-width: 900px; margin: 0 auto; }
-        .post-card, .comment-card, .comment-form { background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
-        .post-title { font-size: 28px; margin-bottom: 10px; }
-        .post-meta { color: #666; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
-        .post-content { line-height: 1.8; font-size: 16px; white-space: pre-wrap; }
-        .comment-item { border-bottom: 1px solid #eee; padding: 12px 0; }
-        .comment-meta { color: #666; font-size: 13px; margin-bottom: 8px; }
-        .delete-btn { color: #c0392b; background: none; border: none; cursor: pointer; font-size: 12px; margin-left: 10px; }
-        .btn { display: inline-block; padding: 8px 16px; background: #1e3c72; color: white; text-decoration: none; border-radius: 6px; }
-        .btn-submit { background: #4CAF50; border: none; cursor: pointer; }
-        .error { color: red; margin-bottom: 10px; }
+
+        .flash-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #1e3c72;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #2a5298; }
+
+        .btn-submit {
+            background: #4CAF50;
+            border: none;
+            cursor: pointer;
+            padding: 10px 24px;
+            color: white;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover { background: #45a049; }
+
+        .post-card, .comment-card, .comment-form {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .post-title {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .post-meta {
+            color: #666;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .post-content {
+            line-height: 1.8;
+            font-size: 16px;
+            white-space: pre-wrap;
+            margin-bottom: 16px;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #555;
+        }
+        .action-btn:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+        .action-btn .count {
+            font-weight: 500;
+            min-width: 20px;
+        }
+
+        .edit-btn {
+            color: #1e3c72;
+            text-decoration: none;
+            font-size: 0.85em;
+            padding: 4px 12px;
+            border-radius: 16px;
+            transition: all 0.2s;
+            background: #e8f0fe;
+        }
+        .edit-btn:hover {
+            background: #d4e2fc;
+            text-decoration: underline;
+        }
+
+        .delete-btn {
+            color: #c0392b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px 12px;
+            border-radius: 16px;
+            transition: all 0.2s;
+        }
+        .delete-btn:hover {
+            background: #fde8e8;
+            text-decoration: underline;
+        }
+
+        .comment-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+        .comment-item:last-child { border-bottom: none; }
+
+        .comment-meta {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .comment-content {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.2s;
+        }
+        .comment-form textarea:focus {
+            outline: none;
+            border-color: #66b8b0;
+        }
+
+        .comment-form .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .author-link {
+            color: #1e3c72;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 4px 12px;
+            border-radius: 16px;
+            transition: background 0.2s;
+        }
+        .author-link:hover {
+            background: #e8f0fe;
+            text-decoration: underline;
+        }
+
+        .empty-comments {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .debug-info {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            color: #666;
+            border-left: 3px solid #1e3c72;
+            display: inline-block;
+        }
+
+        .back-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .post-title { font-size: 22px; }
+            .post-actions { flex-wrap: wrap; }
+            .back-bar { flex-direction: column; align-items: stretch; }
+            .back-bar .btn { text-align: center; }
+        }
     </style>
 </head>
 <body>
 <div class="container">
-    <div style="margin-bottom: 20px;">
+    <!-- 返回栏 -->
+    <div class="back-bar">
         <a href="/home" class="btn">← 返回首页</a>
+        <span style="color: #999; font-size: 14px;">帖子详情</span>
     </div>
+
+    <!-- 闪存消息 -->
+    <div th:if="${message}" class="flash-message success" th:text="${message}"></div>
+    <div th:if="${error}" class="flash-message error" th:text="${error}"></div>
 
     <!-- 帖子内容 -->
     <div class="post-card" th:if="${post != null}">
         <h1 class="post-title" th:text="${post.title}"></h1>
-        <div class="post-meta">
-            👤 <span th:text="${post.username}"></span>
-            · 📅 <span th:text="${post.createdAt}"></span>
 
-            <!-- 删除帖子按钮 - 独立表单 -->
-            <form th:if="${session.user != null and session.user.id == post.userId}"
+        <div class="post-meta">
+            <span>👤 <span th:text="${post.username}"></span></span>
+            <span>·</span>
+            <span>📅 <span th:text="${post.createdAt}"></span></span>
+            <span th:if="${post.updatedAt != null and post.updatedAt != post.createdAt}">
+                · ✏️ 最后编辑: <span th:text="${post.updatedAt}"></span>
+            </span>
+
+            <!-- 调试信息 -->
+            <span class="debug-info" th:if="${post.userId != null}">
+                作者ID: <span th:text="${post.userId}"></span>
+            </span>
+
+            <!-- 编辑按钮 - 只有作者可见 -->
+            <a th:if="${session.user != null and post.userId != null and session.user.id == post.userId}"
+               th:href="@{/edit-post(id=${post.id})}"
+               class="edit-btn">
+                ✏️ 编辑
+            </a>
+
+            <!-- 删除帖子按钮 - 只有作者可见 -->
+            <form th:if="${session.user != null and post.userId != null and session.user.id == post.userId}"
                   action="/delete-post" method="post" style="display: inline;">
                 <input type="hidden" name="postId" th:value="${post.id}">
-                <button type="submit" class="delete-btn" onclick="return confirm('确定删除这篇帖子吗？')">🗑️ 删除帖子</button>
+                <button type="submit" class="delete-btn" onclick="return confirm('确定要删除这篇帖子吗？所有评论也将被删除！')">🗑️ 删除帖子</button>
             </form>
         </div>
+
         <div class="post-content" th:text="${post.content}"></div>
+
+        <!-- 操作按钮 -->
+        <div class="post-actions">
+            <!-- 点赞按钮 -->
+            <form action="/like-post" method="post" style="display: inline;">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <input type="hidden" name="source" value="detail">
+                <button type="submit" class="action-btn like-btn">
+                    ❤️ <span class="count" th:text="${post.likeCount != null ? post.likeCount : 0}">0</span>
+                </button>
+            </form>
+
+            <!-- 收藏按钮 -->
+            <form action="/favorite-post" method="post" style="display: inline;">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <input type="hidden" name="source" value="detail">
+                <button type="submit" class="action-btn favorite-btn">
+                    ⭐ <span class="count" th:text="${post.favoriteCount != null ? post.favoriteCount : 0}">0</span>
+                </button>
+            </form>
+
+            <!-- 作者链接 -->
+            <a th:href="@{/profile/{id}(id=${post.userId})}" class="author-link">
+                👤 查看作者主页
+            </a>
+        </div>
+    </div>
+
+    <!-- 帖子不存在 -->
+    <div th:if="${post == null}" style="background: white; padding: 40px; border-radius: 12px; text-align: center; color: #999;">
+        <p>📭 帖子不存在或已被删除。</p>
+        <a href="/home" class="btn" style="margin-top: 16px;">返回首页</a>
     </div>
 
     <!-- 评论表单 -->
-    <div class="comment-form">
-        <h3>💬 发表评论</h3>
+    <div class="comment-form" th:if="${post != null}">
+        <h3 style="margin-bottom: 16px; color: #1e3c72;">💬 发表评论</h3>
         <form action="/add-comment" method="post">
             <input type="hidden" name="postId" th:value="${post.id}">
             <textarea name="content" rows="4" placeholder="写下你的评论..." required></textarea>
-            <button type="submit" class="btn btn-submit" style="margin-top: 10px;">提交评论</button>
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">提交评论</button>
+            </div>
         </form>
     </div>
 
     <!-- 评论列表 -->
-    <div class="comment-card">
-        <h3>📝 评论 (<span th:text="${#lists.size(comments)}">0</span>)</h3>
+    <div class="comment-card" th:if="${post != null}">
+        <h3 style="margin-bottom: 16px; color: #1e3c72;">
+            📝 评论 (<span th:text="${#lists.size(comments)}">0</span>)
+        </h3>
 
-        <div th:if="${comments == null or comments.empty}">
-            <p style="color: #999;">还没有评论，抢个沙发吧！</p>
+        <div th:if="${comments == null or comments.empty}" class="empty-comments">
+            <p>还没有评论，抢个沙发吧！</p>
         </div>
 
         <!-- 遍历评论 -->
         <div th:each="comment : ${comments}" class="comment-item">
             <div class="comment-meta">
-                👤 <span th:text="${comment.username}"></span>
-                · 📅 <span th:text="${comment.createdAt}"></span>
+                <span>👤 <span th:text="${comment.username}"></span></span>
+                <span>·</span>
+                <span>📅 <span th:text="${comment.createdAt}"></span></span>
 
-                <!-- 删除评论按钮 - 独立表单 -->
+                <!-- 删除评论按钮 - 只有作者可见 -->
                 <form th:if="${session.user != null and session.user.id == comment.userId}"
                       action="/delete-comment" method="post" style="display: inline;">
                     <input type="hidden" name="commentId" th:value="${comment.id}">
                     <input type="hidden" name="postId" th:value="${post.id}">
-                    <button type="submit" class="delete-btn" onclick="return confirm('确定删除这条评论吗？')">删除</button>
+                    <button type="submit" class="delete-btn" onclick="return confirm('确定要删除这条评论吗？')">删除</button>
                 </form>
             </div>
             <div class="comment-content" th:text="${comment.content}"></div>
         </div>
-    </div>
-
-    <div th:if="${post == null}">
-        <p>帖子不存在或已被删除。</p>
     </div>
 </div>
 </body>

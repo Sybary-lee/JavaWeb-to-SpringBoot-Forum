@@ -4,54 +4,296 @@
     <meta charset="UTF-8">
     <title>论坛 - 首页</title>
     <style>
-        body { margin:0; font-family: system-ui; background:#f5f5f5; }
-        header { background:#1e3c72; color:white; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; }
-        .container { max-width: 1000px; margin: 20px auto; }
-        .post-card { background:white; padding:20px; margin-bottom:15px; border-radius:12px; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
-        .post-title { font-size:1.3em; margin-bottom:8px; }
-        .post-title a { color:#1e3c72; text-decoration:none; }
-        .post-meta { color:#666; font-size:0.85em; margin-bottom:12px; }
-        .post-content { color:#333; line-height:1.5; }
-        .btn { background:#4CAF50; color:white; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; text-decoration:none; display:inline-block; }
-        .empty { text-align:center; padding:50px; background:white; border-radius:12px; }
-        .delete-btn { color: #c0392b; background: none; border: none; cursor: pointer; margin-left: 10px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui; background: #f5f5f5; }
+
+        header {
+            background: #1e3c72;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header h1 { font-size: 1.5rem; }
+        header .user-info { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        header .user-info a { color: #ffcccc; text-decoration: none; transition: opacity 0.2s; }
+        header .user-info a:hover { opacity: 0.8; text-decoration: underline; }
+
+        .container { max-width: 1000px; margin: 20px auto; padding: 0 20px; }
+
+        .flash-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #45a049; }
+
+        .post-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            transition: box-shadow 0.2s;
+        }
+        .post-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+
+        .post-title {
+            font-size: 1.3em;
+            margin-bottom: 8px;
+        }
+        .post-title a {
+            color: #1e3c72;
+            text-decoration: none;
+        }
+        .post-title a:hover { text-decoration: underline; }
+
+        .post-meta {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .post-content {
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .post-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #555;
+        }
+
+        .action-btn:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .action-btn.liked {
+            color: #e74c3c;
+            background: #fde8e8;
+        }
+
+        .action-btn.favorited {
+            color: #f39c12;
+            background: #fef5e7;
+        }
+
+        .action-btn .count {
+            font-weight: 500;
+            min-width: 20px;
+        }
+
+        .author-link {
+            color: #1e3c72;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: auto;
+            padding: 4px 12px;
+            border-radius: 16px;
+            transition: background 0.2s;
+        }
+        .author-link:hover {
+            background: #e8f0fe;
+            text-decoration: underline;
+        }
+
+        .delete-btn {
+            color: #c0392b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .delete-btn:hover {
+            background: #fde8e8;
+            text-decoration: underline;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 12px;
+            color: #999;
+        }
+
+        .debug-info {
+            background: #f8f9fa;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            color: #666;
+            border-left: 3px solid #1e3c72;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .post-actions { flex-wrap: wrap; }
+            .author-link { margin-left: 0; }
+        }
     </style>
 </head>
 <body>
 <header>
-    <h1>🎯 极简论坛 - Spring Boot版</h1>
-    <div>
-        欢迎，<span th:text="${session.username}"></span>
-        <a href="/logout" style="color:#ffcccc; margin-left:15px;">退出</a>
+    <h1>🎯 极简论坛</h1>
+    <div class="user-info">
+        <span>欢迎，<span th:text="${session.user != null ? session.user.username : '游客'}"></span></span>
+        <a th:href="@{/profile/{id}(id=${session.user.id})}">👤 个人主页</a>
+        <a href="/logout">退出</a>
     </div>
 </header>
+
 <div class="container">
-    <div style="margin-bottom:20px; text-align:right;">
+    <!-- 闪存消息 -->
+    <div th:if="${message}" class="flash-message success" th:text="${message}"></div>
+    <div th:if="${error}" class="flash-message error" th:text="${error}"></div>
+
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <span style="color: #666; font-size: 14px;">共 <span th:text="${#lists.size(posts)}">0</span> 篇帖子</span>
         <a href="/new-post" class="btn">+ 发布新帖子</a>
     </div>
 
+    <!-- 帖子列表 -->
     <div th:if="${posts == null or posts.empty}" class="empty">
         <p>📭 还没有帖子，快发布第一个吧！</p>
     </div>
 
     <div th:each="post : ${posts}" class="post-card">
+        <!-- 标题 -->
         <div class="post-title">
             <a th:href="@{/post-detail(id=${post.id})}" th:text="${post.title}"></a>
         </div>
-        <div class="post-meta">
-            👤 <span th:text="${post.username}"></span>
-            · 📅 <span th:text="${post.createdAt}"></span>
 
-            <!-- 首页的删除按钮 -->
-            <form th:if="${session.user != null and session.user.id == post.userId}"
+        <!-- 元信息 -->
+        <div class="post-meta">
+            <span>👤 <span th:text="${post.username}"></span></span>
+            <span>·</span>
+            <span>📅 <span th:text="${post.createdAt}"></span></span>
+
+            <!-- 调试信息（可选，确认后可以删除） -->
+            <span class="debug-info" th:if="${post.userId != null}">
+                作者ID: <span th:text="${post.userId}"></span>
+            </span>
+
+            <!-- 编辑按钮 - 只有作者可见 -->
+            <a th:if="${session.user != null and post.userId != null and session.user.id == post.userId}"
+               th:href="@{/edit-post(id=${post.id})}"
+               class="edit-btn" style="color: #1e3c72; text-decoration: none; font-size: 0.85em; margin-left: 4px;">
+                ✏️ 编辑
+            </a>
+
+            <!-- 删除按钮 - 只有作者可见 -->
+            <form th:if="${session.user != null and post.userId != null and session.user.id == post.userId}"
                   action="/delete-post" method="post" style="display: inline;">
                 <input type="hidden" name="postId" th:value="${post.id}">
-                <button type="submit" class="delete-btn" onclick="return confirm('确定删除这篇帖子吗？')">删除</button>
+                <button type="submit" class="delete-btn" onclick="return confirm('确定要删除这篇帖子吗？此操作不可撤销！')">🗑️ 删除</button>
             </form>
         </div>
-        <div class="post-content" th:utext="${#strings.length(post.content) > 100 ? #strings.substring(post.content,0,100) + '...' : post.content}">
+
+        <!-- 内容 -->
+        <div class="post-content" th:utext="${#strings.length(post.content) > 150 ? #strings.substring(post.content,0,150) + '...' : post.content}">
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="post-actions">
+            <!-- 点赞按钮 -->
+            <form action="/like-post" method="post" style="display: inline;">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <input type="hidden" name="source" value="home">
+                <button type="submit" class="action-btn like-btn">
+                    ❤️ <span class="count" th:text="${post.likeCount != null ? post.likeCount : 0}">0</span>
+                </button>
+            </form>
+
+            <!-- 收藏按钮 -->
+            <form action="/favorite-post" method="post" style="display: inline;">
+                <input type="hidden" name="postId" th:value="${post.id}">
+                <input type="hidden" name="source" value="home">
+                <button type="submit" class="action-btn favorite-btn">
+                    ⭐ <span class="count" th:text="${post.favoriteCount != null ? post.favoriteCount : 0}">0</span>
+                </button>
+            </form>
+
+            <!-- 作者链接 -->
+            <a th:href="@{/profile/{id}(id=${post.userId})}" class="author-link">
+                👤 查看作者主页
+            </a>
         </div>
     </div>
 </div>
+
+<script>
+    // 页面加载后检查点赞和收藏状态（如果需要前端高亮）
+    document.addEventListener('DOMContentLoaded', function() {
+        // 可以在这里添加 Ajax 请求来获取用户的点赞/收藏状态
+        // 然后给对应的按钮添加 liked/favorited 类
+    });
+</script>
 </body>
 </html>
+

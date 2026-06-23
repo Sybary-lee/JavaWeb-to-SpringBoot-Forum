@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${profileUser.username} + '的个人主页'">个人主页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui; background: #f5f5f5; }
+
+    header {
+      background: #1e3c72;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .profile-header {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #66b8b0, #479c9c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      color: white;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-info h1 {
+      font-size: 28px;
+      color: #1e3c72;
+      margin-bottom: 8px;
+    }
+
+    .user-info .signature {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .user-info .bio {
+      color: #444;
+      font-size: 14px;
+      line-height: 1.6;
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
+    .user-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 12px;
+    }
+
+    .user-stats .stat {
+      text-align: center;
+    }
+
+    .user-stats .stat .number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1e3c72;
+    }
+
+    .user-stats .stat .label {
+      font-size: 13px;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    .edit-profile-btn {
+      background: linear-gradient(135deg, #66b8b0, #479c9c);
+      color: white;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.25s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .edit-profile-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(70, 150, 145, 0.3);
+    }
+
+    .section {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .section h2 {
+      color: #1e3c72;
+      font-size: 20px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .section .empty {
+      color: #999;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .post-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .post-item:last-child {
+      border-bottom: none;
+    }
+
+    .post-item .title {
+      color: #1e3c72;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 16px;
+    }
+
+    .post-item .title:hover {
+      text-decoration: underline;
+    }
+
+    .post-item .meta {
+      color: #999;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .post-item .stats {
+      color: #999;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .post-item .stats span {
+      margin-right: 16px;
+    }
+
+    .flash-message {
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .flash-message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .flash-message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .btn-back {
+      display: inline-block;
+      padding: 8px 20px;
+      background: #1e3c72;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      transition: background 0.2s;
+    }
+
+    .btn-back:hover {
+      background: #2a5298;
+    }
+
+    @media (max-width: 768px) {
+      .profile-header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .user-stats {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🎯 极简论坛</h1>
+  <div>
+    欢迎，<span th:text="${session.user != null ? session.user.username : '游客'}"></span>
+    <a href="/home" style="color: #ffcccc; margin-left: 15px;">返回首页</a>
+    <a href="/logout" style="color: #ffcccc; margin-left: 15px;">退出</a>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 闪存消息 -->
+  <div th:if="${message}" class="flash-message success" th:text="${message}"></div>
+  <div th:if="${error}" class="flash-message error" th:text="${error}"></div>
+
+  <!-- 用户信息头部 -->
+  <div class="profile-header">
+    <div class="avatar">
+      <img th:if="${profileUser.avatar != null}" th:src="${profileUser.avatar}" alt="头像">
+      <span th:if="${profileUser.avatar == null}" th:text="${#strings.substring(profileUser.username, 0, 1).toUpperCase()}"></span>
+    </div>
+
+    <div class="user-info">
+      <h1 th:text="${profileUser.username}"></h1>
+      <div class="signature" th:if="${profileUser.signature != null}" th:text="${profileUser.signature}"></div>
+      <div class="signature" th:if="${profileUser.signature == null}" style="color: #ccc;">还没有设置个性签名</div>
+
+      <div class="bio" th:if="${profileUser.bio != null}" th:text="${profileUser.bio}"></div>
+
+      <div class="user-stats">
+        <div class="stat">
+          <div class="number" th:text="${postCount}">0</div>
+          <div class="label">帖子</div>
+        </div>
+        <div class="stat">
+          <div class="number" th:text="${favoriteCount}">0</div>
+          <div class="label">收藏</div>
+        </div>
+        <div class="stat">
+          <div class="number" th:text="${likeCount}">0</div>
+          <div class="label">获赞</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <a th:if="${isOwner}" href="/profile/edit" class="edit-profile-btn">✏️ 编辑资料</a>
+    </div>
+  </div>
+
+  <!-- 发布的帖子 -->
+  <div class="section">
+    <h2>📝 发布的帖子</h2>
+    <div th:if="${userPosts == null or userPosts.empty}" class="empty">
+      还没有发布帖子
+    </div>
+    <div th:each="post : ${userPosts}" class="post-item">
+      <a th:href="@{/post-detail(id=${post.id})}" class="title" th:text="${post.title}"></a>
+      <div class="meta">
+        📅 <span th:text="${post.createdAt}"></span>
+      </div>
+      <div class="stats">
+        <span>❤️ <span th:text="${post.likeCount != null ? post.likeCount : 0}"></span></span>
+        <span>⭐ <span th:text="${post.favoriteCount != null ? post.favoriteCount : 0}"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收藏的帖子 -->
+  <div class="section">
+    <h2>⭐ 收藏的帖子</h2>
+    <div th:if="${favorites == null or favorites.empty}" class="empty">
+      还没有收藏任何帖子
+    </div>
+    <div th:each="fav : ${favorites}" class="post-item">
+      <a th:href="@{/post-detail(id=${fav.postId})}" class="title" th:text="${fav.postTitle}"></a>
+      <div class="meta">
+        👤 <span th:text="${fav.postUsername}"></span>
+        · 📅 <span th:text="${fav.postCreatedAt}"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 点赞的帖子 -->
+  <div class="section">
+    <h2>❤️ 点赞的帖子</h2>
+    <div th:if="${likes == null or likes.empty}" class="empty">
+      还没有点赞任何帖子
+    </div>
+    <div th:each="like : ${likes}" class="post-item">
+      <a th:href="@{/post-detail(id=${like.postId})}" class="title" th:text="${like.postTitle}"></a>
+      <div class="meta">
+        👤 <span th:text="${like.postUsername}"></span>
+        · 📅 <span th:text="${like.postCreatedAt}"></span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
